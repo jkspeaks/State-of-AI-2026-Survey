@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Value Realization Diagnostic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --purple: #9B59B6;
+      --red:    #E74C3C;
+      --green:  #27AE60;
+      --blue:   #2980B9;
+      --bg:     #F8F9FA;
+      --text:   #2C3E50;
+      --border: #DEE2E6;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Lato', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    h1, h2, h3, .q-title, .quadrant-name { font-family: 'Figtree', sans-serif; }
+    .site-header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .site-logo { height: 44px; width: auto; display: block; }
+    .content-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .site-footer {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 0.9rem 1.5rem;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #888;
+      flex-shrink: 0;
+    }
+    .site-footer a { color: var(--text); text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
+    .screen { display: none; width: 100%; max-width: 640px; }
+    .screen.active { display: block; }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.09);
+    }
+    h1 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+    h2 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+    .subtitle { color: #666; margin-bottom: 1.5rem; line-height: 1.5; }
+    .intro-list { margin-bottom: 1.5rem; padding-left: 1.25rem; line-height: 2.2; color: #444; }
+    .progress-bar { height: 6px; background: var(--border); border-radius: 3px; margin-bottom: 1.5rem; }
+    .progress-fill { height: 100%; background: var(--green); border-radius: 3px; transition: width 0.4s ease; }
+    .btn {
+      display: inline-block;
+      padding: 0.7rem 1.6rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: opacity 0.15s, transform 0.1s;
+      text-decoration: none;
+    }
+    .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary { background: var(--text); color: #fff; }
+    .btn-secondary { background: transparent; color: var(--text); border: 2px solid var(--border); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #888;
+      margin-bottom: 0.5rem;
+      line-height: 1.3;
+    }
+    .scale-labels span { max-width: 42%; }
+    .scale-labels span:last-child { text-align: right; }
+    .scale-row { display: flex; gap: 0.5rem; margin: 0.5rem 0 1.5rem; }
+    .scale-btn {
+      flex: 1;
+      padding: 0.75rem 0;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .scale-btn:hover { border-color: var(--text); background: #f0f0f0; }
+    .scale-btn.selected { border-color: var(--green); background: var(--green); color: #fff; }
+    .q-meta { font-size: 0.8rem; color: #888; margin-bottom: 0.25rem; }
+    .q-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.6rem; }
+    .q-text { color: #444; line-height: 1.6; margin-bottom: 1.25rem; }
+    .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem; }
+    input[type="email"] {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      color: var(--text);
+      transition: border-color 0.15s;
+    }
+    input[type="email"]:focus { outline: none; border-color: var(--green); }
+    .email-hint { font-size: 0.8rem; color: #aaa; margin-top: 0.4rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+    .result-scores { color: #888; font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .result-scores strong { color: var(--text); }
+    .quadrant-card {
+      border-radius: 0 8px 8px 0;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .quadrant-name { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .quadrant-desc { line-height: 1.6; margin-bottom: 0.75rem; }
+    .quadrant-action-label { font-weight: 600; margin-bottom: 0.25rem; }
+    .quadrant-action { line-height: 1.6; color: #444; }
+    .feedback-msg { font-size: 0.85rem; color: var(--green); margin-top: 0.5rem; min-height: 1.2em; }
+    .matrix-wrap { display: flex; justify-content: center; margin-bottom: 0.5rem; }
+    @media (max-width: 480px) {
+      .card { padding: 1.25rem; }
+      .scale-btn { padding: 0.6rem 0; font-size: 1rem; }
+      .site-header { padding: 0.6rem 1rem; }
+      .site-logo { height: 36px; }
+    }
+    @media print {
+      .site-header, .site-footer { border: none; }
+      .content-area { padding: 0; }
+      .btn, .btn-row, .feedback-msg { display: none !important; }
+      .screen:not(.active) { display: none !important; }
+      .card { box-shadow: none; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <img src="logo.png" class="site-logo" alt="JK Logo" />
+  </header>
+
+  <main class="content-area">
+
+  <!-- INTRO SCREEN -->
+  <div id="screen-intro" class="screen active">
+    <div class="card">
+      <h1>AI Value Realization Diagnostic</h1>
+      <p class="subtitle">6 questions &nbsp;·&nbsp; ~3 minutes &nbsp;·&nbsp; See where your organization sits on the AI maturity matrix</p>
+      <ul class="intro-list">
+        <li>Score each question on a 1–5 scale</li>
+        <li>Get plotted on the AI Value Realization Matrix</li>
+        <li>Receive personalized guidance on moving toward <strong>Autonomous Advantage</strong></li>
+      </ul>
+      <div style="background:#F0F7FF; border-radius:8px; padding:1rem; margin-bottom:1.5rem; font-size:0.9rem; color:#555; line-height:1.6;">
+        <strong>Two dimensions scored:</strong><br>
+        <strong style="color:var(--text);">A. Integration</strong> — How deeply AI is embedded in your workflows<br>
+        <strong style="color:var(--text);">B. Data &amp; System Maturity</strong> — Quality of data, memory, and governance
+      </div>
+      <button class="btn btn-primary" onclick="showScreen('email')">Start Diagnostic &rarr;</button>
+    </div>
+  </div>
+
+  <!-- EMAIL SCREEN -->
+  <div id="screen-email" class="screen">
+    <div class="card">
+      <h2>Before we begin</h2>
+      <p class="subtitle">Enter your email if you'd like to receive your results after the survey.</p>
+      <input type="email" id="respondent-email" placeholder="you@company.com" />
+      <p class="email-hint">Optional &mdash; click Skip to proceed without entering an email</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="startSurvey()">Continue &rarr;</button>
+        <button class="btn btn-secondary" onclick="clearEmailAndStart()">Skip</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SURVEY SCREEN (dynamically rendered) -->
+  <div id="screen-survey" class="screen"></div>
+
+  <!-- RESULTS SCREEN (dynamically rendered) -->
+  <div id="screen-results" class="screen"></div>
+
+  </main>
+
+  <footer class="site-footer">
+    &copy; Jayakumar Rajaretnam &nbsp;|&nbsp; <a href="http://www.jkspeaks.com" target="_blank" rel="noopener">www.jkspeaks.com</a>
+  </footer>
+
+  <script>
+    // ─── CONFIG ──────────────────────────────────────────────────────────────
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzTHAzis5WcZG0R4JvGGqO3LT404mhpJD0htuGjKTQ8o2iHo2GN3IRU5MWJg49Yftyv_g/exec';
+
+    // ─── DATA ────────────────────────────────────────────────────────────────
+    const QUESTIONS = [
+      {
+        section: 'A. Integration',
+        title: 'Workflow Penetration',
+        text: 'To what extent is AI embedded in core business workflows (not just copilots or dashboards)?',
+        low: 'Isolated tools / experimentation',
+        high: 'End-to-end workflow integration across functions'
+      },
+      {
+        section: 'A. Integration',
+        title: 'Decision Automation',
+        text: 'What proportion of decisions are AI-assisted vs AI-executed?',
+        low: 'Human-only decisions',
+        high: 'AI-executed with human oversight'
+      },
+      {
+        section: 'A. Integration',
+        title: 'Operational Dependence',
+        text: 'If AI systems were turned off, how much of the business would degrade?',
+        low: 'Minimal impact',
+        high: 'Material disruption to operations'
+      },
+      {
+        section: 'B. Data & System Maturity',
+        title: 'Data Quality & Curation',
+        text: 'How curated, deduplicated, and contextually enriched is your data?',
+        low: 'Fragmented, inconsistent',
+        high: 'High-quality, curated, continuously refined'
+      },
+      {
+        section: 'B. Data & System Maturity',
+        title: 'Context & Memory Layer',
+        text: 'Do your AI systems have access to structured context (knowledge graphs, retrieval systems, domain memory)?',
+        low: 'Stateless prompts',
+        high: 'Persistent, structured memory integrated into workflows'
+      },
+      {
+        section: 'B. Data & System Maturity',
+        title: 'Governance & Reliability',
+        text: 'How robust are your evaluation, monitoring, and risk controls?',
+        low: 'Minimal oversight',
+        high: 'Continuous evaluation, auditability, and governance embedded'
+      }
+    ];
+
+    const QUADRANTS = {
+      'Experimentation Theater': {
+        color: '#9B59B6',
+        gridX: 0, gridY: 0,   // top-left
+        description: 'AI activity is visible but not delivering business value. Efforts are fragmented and uncoordinated — typically ChatGPT usage, scattered pilots with no measurable ROI, and emerging security risks.',
+        action: 'Consolidate pilots into 1–2 workflow-embedded use cases. Invest in data quality before scaling. Define a clear ROI framework and assign AI ownership to a specific business function.'
+      },
+      'Constrained Productivity': {
+        color: '#E74C3C',
+        gridX: 1, gridY: 0,   // top-right
+        description: 'AI is wired into workflows but unreliable because the underlying data is fragmented or low quality. You experience brittle outputs and inconsistent results despite real embedding effort.',
+        action: 'Treat data as a product — deduplicate, enrich, and curate the datasets your AI depends on. Add evaluation loops to catch quality regressions. Establish lightweight governance before adding more integrations.'
+      },
+      'Isolated Intelligence': {
+        color: '#2980B9',
+        gridX: 0, gridY: 1,   // bottom-left
+        description: 'You have the data foundation that most organizations lack, but AI is not yet embedded in decision flows. Heavy analytics investment is generating insight, but decisions remain slow and human-bottlenecked.',
+        action: 'Identify the top 3 decisions that are currently analytics-driven and automate the recommendation or action layer with AI agents. AI-assist first, then AI-execute with oversight.'
+      },
+      'Autonomous Advantage': {
+        color: '#27AE60',
+        gridX: 1, gridY: 1,   // bottom-right
+        description: 'AI is a core operational asset delivering compounding returns. End-to-end integration, agents augmenting humans, and continuous learning are creating measurable operational leverage.',
+        action: 'Focus on governance, auditability, and expanding agents into adjacent workflows. Build institutional memory via structured knowledge layers. Develop AI literacy across all business functions to sustain the advantage.'
+      }
+    };
+
+    // Score thresholds: range 3–15, midpoint 9; Low ≤ 9, High ≥ 10
+    function getQuadrant(iScore, dScore) {
+      const highI = iScore >= 10;
+      const highD = dScore >= 10;
+      if (!highI && highD)  return 'Isolated Intelligence';
+      if (highI  && !highD) return 'Constrained Productivity';
+      if (highI  && highD)  return 'Autonomous Advantage';
+      return 'Experimentation Theater';
+    }
+
+    // ─── STATE ───────────────────────────────────────────────────────────────
+    let currentQ = 0;
+    const answers = new Array(6).fill(null);
+
+    // ─── NAVIGATION ──────────────────────────────────────────────────────────
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + id).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function clearEmailAndStart() {
+      document.getElementById('respondent-email').value = '';
+      startSurvey();
+    }
+
+    function startSurvey() {
+      currentQ = 0;
+      answers.fill(null);
+      renderQuestion();
+      showScreen('survey');
+    }
+
+    // ─── SURVEY WIZARD ───────────────────────────────────────────────────────
+    function renderQuestion() {
+      const q = QUESTIONS[currentQ];
+      const progress = (currentQ / QUESTIONS.length) * 100;
+      const isLast = currentQ === QUESTIONS.length - 1;
+      const hasAnswer = answers[currentQ] !== null;
+
+      document.getElementById('screen-survey').innerHTML = `
+        <div class="card">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:${progress}%"></div>
+          </div>
+          <div class="q-meta">${escHtml(q.section)} &nbsp;&middot;&nbsp; Question ${currentQ + 1} of ${QUESTIONS.length}</div>
+          <div class="q-title">${escHtml(q.title)}</div>
+          <div class="q-text">${escHtml(q.text)}</div>
+          <div class="scale-labels">
+            <span>1 &mdash; ${escHtml(q.low)}</span>
+            <span>${escHtml(q.high)} &mdash; 5</span>
+          </div>
+          <div class="scale-row">
+            ${[1,2,3,4,5].map(n => `
+              <button class="scale-btn${answers[currentQ] === n ? ' selected' : ''}"
+                      onclick="selectAnswer(${n})">${n}</button>
+            `).join('')}
+          </div>
+          <div class="nav-row">
+            ${currentQ > 0
+              ? `<button class="btn btn-secondary" onclick="prevQuestion()">&larr; Back</button>`
+              : `<span></span>`}
+            <button class="btn btn-primary"
+                    id="btn-next"
+                    ${hasAnswer ? '' : 'disabled'}
+                    onclick="nextQuestion()">
+              ${isLast ? 'See Results &rarr;' : 'Next &rarr;'}
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function selectAnswer(n) {
+      answers[currentQ] = n;
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      currentQ--;
+      renderQuestion();
+    }
+
+    function nextQuestion() {
+      if (answers[currentQ] === null) return;
+      if (currentQ < QUESTIONS.length - 1) {
+        currentQ++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    // ─── RESULTS ─────────────────────────────────────────────────────────────
+    function showResults() {
+      const iScore = answers[0] + answers[1] + answers[2];
+      const dScore = answers[3] + answers[4] + answers[5];
+      const qName  = getQuadrant(iScore, dScore);
+      const q      = QUADRANTS[qName];
+      const email  = (document.getElementById('respondent-email')?.value || '').trim();
+
+      history.replaceState(null, '', `#i=${iScore}&d=${dScore}`);
+
+      document.getElementById('screen-results').innerHTML = `
+        <div class="card">
+          <h2>Your Results</h2>
+          <div class="result-scores">
+            Integration Score: <strong>${iScore}/15</strong>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            Data Maturity Score: <strong>${dScore}/15</strong>
+          </div>
+
+          <div class="matrix-wrap">${renderMatrix(iScore, dScore, qName)}</div>
+
+          <div class="quadrant-card"
+               style="border-left:4px solid ${q.color}; background:${q.color}18;">
+            <div class="quadrant-name" style="color:${q.color}">${escHtml(qName)}</div>
+            <div class="quadrant-desc">${escHtml(q.description)}</div>
+            <div class="quadrant-action-label">To move toward Autonomous Advantage:</div>
+            <div class="quadrant-action">${escHtml(q.action)}</div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="window.print()">Print Results</button>
+            <button class="btn btn-secondary" onclick="copyShareLink()">Copy Share Link</button>
+            <button class="btn btn-secondary"
+                    onclick="showScreen('intro'); history.replaceState(null,'',location.pathname)">
+              Retake
+            </button>
+          </div>
+          <div class="feedback-msg" id="feedback-msg"></div>
+        </div>`;
+
+      showScreen('results');
+      submitToSheets(iScore, dScore, qName, email);
+    }
+
+    // ─── SVG MATRIX ──────────────────────────────────────────────────────────
+    function renderMatrix(iScore, dScore, activeQuadrant) {
+      const S = 300;           // SVG canvas size
+      const cx = S / 2;        // axis center x
+      const cy = S / 2;        // axis center y
+      const pad = 18;          // margin inside SVG
+      const range = 15 - 3;    // score range (12)
+
+      // Map score to pixel position
+      // X: integration (left = low = 3, right = high = 15)
+      // Y: data (top = high = 15, bottom = low = 3)  — SVG y is inverted
+      const dotX = pad + ((iScore - 3) / range) * (S - 2 * pad);
+      const dotY = (S - pad) - ((dScore - 3) / range) * (S - 2 * pad);
+
+      const qs = [
+        { name: 'Experimentation Theater', color: '#9B59B6', rx: 0,  ry: 0  },
+        { name: 'Constrained Productivity', color: '#E74C3C', rx: cx, ry: 0  },
+        { name: 'Isolated Intelligence',    color: '#2980B9', rx: 0,  ry: cy },
+        { name: 'Autonomous Advantage',     color: '#27AE60', rx: cx, ry: cy },
+      ];
+
+      const rects = qs.map(({ name, color, rx, ry }) => {
+        const active = name === activeQuadrant;
+        const lx = rx + cx / 2;
+        const ly = ry + cy / 2;
+        const [line1, line2] = name.split(' ').reduce((acc, word, i, arr) => {
+          // Split label into two roughly equal lines
+          const mid = Math.ceil(arr.length / 2);
+          if (i < mid) acc[0].push(word); else acc[1].push(word);
+          return acc;
+        }, [[], []]).map(w => w.join(' '));
+
+        return `
+          <rect x="${rx}" y="${ry}" width="${cx}" height="${cy}"
+                fill="${color}" fill-opacity="${active ? 0.15 : 0.04}"
+                stroke="${color}" stroke-width="${active ? 2 : 0.8}" stroke-opacity="0.5"/>
+          <text text-anchor="middle" font-family="Figtree,Lato,sans-serif"
+                font-size="11" fill="${color}" font-weight="${active ? '700' : '400'}">
+            <tspan x="${lx}" y="${ly - 6}">${escHtml(line1)}</tspan>
+            <tspan x="${lx}" dy="15">${escHtml(line2)}</tspan>
+          </text>`;
+      }).join('');
+
+      const activeColor = QUADRANTS[activeQuadrant].color;
+
+      return `<svg viewBox="0 0 ${S} ${S}" width="100%" style="max-width:300px;"
+                   role="img" aria-label="AI Value Realization Matrix showing your position">
+        ${rects}
+        <!-- grid lines -->
+        <line x1="${cx}" y1="0" x2="${cx}" y2="${S}" stroke="#ccc" stroke-width="1" stroke-dasharray="4,3"/>
+        <line x1="0" y1="${cy}" x2="${S}" y2="${cy}" stroke="#ccc" stroke-width="1" stroke-dasharray="4,3"/>
+        <!-- axis labels -->
+        <text x="${cx}" y="${S - 3}" text-anchor="middle"
+              font-size="9" fill="#aaa" font-family="Figtree,Lato,sans-serif">
+          Interface-level AI &larr; Integration &rarr; Workflow-level AI
+        </text>
+        <text text-anchor="middle" font-size="9" fill="#aaa"
+              font-family="Figtree,Lato,sans-serif"
+              transform="rotate(-90) translate(-${cy},11)">
+          Fragmented &larr; Data &rarr; Curated
+        </text>
+        <!-- respondent dot -->
+        <circle cx="${dotX}" cy="${dotY}" r="8"
+                fill="${activeColor}" stroke="#fff" stroke-width="2.5"/>
+        <circle cx="${dotX}" cy="${dotY}" r="14"
+                fill="${activeColor}" fill-opacity="0.2" stroke="none"/>
+      </svg>`;
+    }
+
+    // ─── SHARE & EMAIL ───────────────────────────────────────────────────────
+    function copyShareLink() {
+      const url = location.href;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => showFeedback('Link copied to clipboard!'));
+      } else {
+        // Fallback for non-HTTPS (file://)
+        const el = document.createElement('textarea');
+        el.value = url;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        showFeedback('Link copied to clipboard!');
+      }
+    }
+
+    function showFeedback(msg, isError) {
+      const el = document.getElementById('feedback-msg');
+      if (!el) return;
+      el.style.color = isError ? '#E74C3C' : 'var(--green)';
+      el.textContent = msg;
+      setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 4000);
+    }
+
+    // ─── GOOGLE SHEETS SUBMIT ────────────────────────────────────────────────
+    // Uses GET + URLSearchParams because Apps Script redirects POST requests,
+    // which causes browsers to drop the body before it reaches doPost().
+    // GET requests have no redirect and arrive intact via doGet(e.parameter).
+    function submitToSheets(iScore, dScore, qName, email) {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('PASTE')) return;
+      const params = new URLSearchParams({
+        action: 'submit',
+        email: email || '',
+        a1: answers[0], a2: answers[1], a3: answers[2],
+        a4: answers[3], a5: answers[4], a6: answers[5],
+        integrationScore: iScore,
+        dataScore: dScore,
+        quadrant: qName
+      });
+      fetch(`${APPS_SCRIPT_URL}?${params}`, { mode: 'no-cors' }).catch(() => {});
+    }
+
+    // ─── SHAREABLE LINK RESTORE ──────────────────────────────────────────────
+    window.addEventListener('load', () => {
+      const hash = location.hash;
+      if (!hash.startsWith('#i=')) return;
+      const params = Object.fromEntries(hash.slice(1).split('&').map(p => p.split('=')));
+      const iScore = parseInt(params.i, 10);
+      const dScore = parseInt(params.d, 10);
+      if (isNaN(iScore) || isNaN(dScore)) return;
+      if (iScore < 3 || iScore > 15 || dScore < 3 || dScore > 15) return;
+
+      // Distribute scores evenly across questions for display purposes
+      const iBase = Math.floor(iScore / 3);
+      const dBase = Math.floor(dScore / 3);
+      for (let i = 0; i < 3; i++) answers[i] = iBase + (i < iScore % 3 ? 1 : 0);
+      for (let i = 3; i < 6; i++) answers[i] = dBase + ((i - 3) < dScore % 3 ? 1 : 0);
+
+      showResults();
+    });
+
+    // ─── UTILS ───────────────────────────────────────────────────────────────
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
