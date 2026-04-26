@@ -76,4 +76,4 @@ See [apps-script.gs](apps-script.gs) and [SETUP.md](SETUP.md) for setup instruct
 
 ---
 
-© [Jayakumar Rajaretnam](https://www.jkspeaks.com)
+https://www.jkspeaks.com
