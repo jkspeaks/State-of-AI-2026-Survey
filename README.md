@@ -2,7 +2,7 @@
 
 A fully static, single-page survey that plots an organization's AI maturity on the **AI Value Realization Matrix** — no server, no build step, just open `index.html` in a browser.
 
-Live at **[ai2026.jkspeaks.com](https://ai2026.jkspeaks.com)**
+Live at **[https://ai2026.jkspeaks.com](https://ai2026.jkspeaks.com)**
 
 ---
 
